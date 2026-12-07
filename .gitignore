@@ -1,0 +1,4 @@
+.venv/
+chess.db
+__pycache__/
+*.pyc
