@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="hero"><h2>My games</h2><p>Your games across all tournaments.</p></div>
+<div class="card table-wrap">
+<table>
+  <thead><tr><th>Tournament</th><th>Round</th><th>Color</th><th>Opponent</th><th>Outcome</th></tr></thead>
+  <tbody>
+  {% for m in games %}
+  {% if not m.result %}{% set o, c = 'Pending', '' %}
+  {% elif m.result == '1/2-1/2' %}{% set o, c = 'Draw', 'draw' %}
+  {% elif (m.color == 'White' and m.result == '1-0') or (m.color == 'Black' and m.result == '0-1') %}{% set o, c = 'Win', 'win' %}
+  {% else %}{% set o, c = 'Loss', 'loss' %}{% endif %}
+  <tr>
+    <td><a href="{{ url_for('web.tournament', tournament_id=m.tournament_id) }}">{{ m.tournament }}</a></td>
+    <td>{{ m.round_no }}</td>
+    <td>{{ m.color }}</td>
+    <td>{{ m.opponent }}</td>
+    <td><span class="chip {{ c }}">{{ o }}</span> {% if m.result %}<span class="muted">{{ m.result }}</span>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="5" class="muted">No games yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

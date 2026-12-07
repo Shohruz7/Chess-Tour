@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block head %}{% if not is_owner %}<meta http-equiv="refresh" content="10">{% endif %}{% endblock %}
+{% block body %}
+{% set taken = t.capacity - t.seats_left %}
+<div class="card">
+  <h2>{{ t.name }} <span class="badge {{ t.status }}">{{ t.status.replace('_', ' ') }}</span></h2>
+  <div class="meta">
+    <span>Date: <b>{{ t.event_date }}</b></span>
+    <span>Venue: <b>{{ t.venue }}</b>{% if t.city %}, {{ t.city }}{% endif %}</span>
+    <span>Director: <b>{{ t.director_name }}</b></span>
+    {% if t.status != 'open' %}<span>Rounds: <b>{{ t.num_rounds }}</b></span>{% endif %}
+    <span>Seats: <b>{{ taken }} / {{ t.capacity }}</b></span>
+  </div>
+  <div class="bar"><i style="width:{{ (taken * 100 / t.capacity)|round|int }}%"></i></div>
+  <div class="actions">
+    {% if g.user and not is_owner and t.status == 'open' %}
+      {% if registered %}
+        <form class="inline" method="post" action="{{ url_for('web.withdraw', tournament_id=t.tournament_id) }}"><button class="btn-danger">Withdraw</button></form>
+      {% else %}
+        <form class="inline" method="post" action="{{ url_for('web.register', tournament_id=t.tournament_id) }}"><button>Register</button></form>
+      {% endif %}
+    {% elif not g.user and t.status == 'open' %}
+      <a class="btn" href="{{ url_for('auth.login') }}">Log in to register</a>
+    {% endif %}
+    {% if is_owner and t.status == 'open' %}
+      <form class="inline" method="post" action="{{ url_for('web.start', tournament_id=t.tournament_id) }}"><button>Start tournament</button></form>
+    {% endif %}
+    {% if is_owner and t.status == 'in_progress' and unplayed == 0 %}
+      <form class="inline" method="post" action="{{ url_for('web.close', tournament_id=t.tournament_id) }}"><button>Close tournament</button></form>
+    {% endif %}
+  </div>
+</div>
+
+{% if t.status == 'completed' %}
+  {% set champs = standings|selectattr('place', 'equalto', 1)|list %}
+  <div class="champion">
+    <div><small>{{ 'Co-champions' if champs|length > 1 else 'Champion' }}</small>
+    <strong>{{ champs|map(attribute='full_name')|join(' & ') }}</strong>
+    <span class="muted">{{ champs[0].score }} points</span></div>
+  </div>
+{% endif %}
+
+{% if t.status == 'open' %}
+  <div class="card">
+    <h3 style="margin-top:0">Registered players ({{ players|length }})</h3>
+    <ul class="plain">{% for p in players %}<li>{{ p.full_name }}</li>{% else %}<li class="muted">None yet</li>{% endfor %}</ul>
+    {% if not_played %}<p class="rules">Waiting to play: {{ not_played|map(attribute='full_name')|join(', ') }}</p>{% endif %}
+  </div>
+{% else %}
+  {% set top = (standings|map(attribute='score')|max) if standings else 0 %}
+  <div class="card">
+    <h3 style="margin-top:0">Standings</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>#</th><th>Player</th><th>Score</th><th>Played</th><th></th></tr></thead>
+      <tbody>
+      {% for s in standings %}
+      <tr>
+        <td><span class="place{{ ' p' ~ s.place if s.place <= 3 }}">{{ s.place }}</span></td>
+        <td><strong>{{ s.full_name }}</strong></td>
+        <td>{{ s.score }}</td>
+        <td>{{ s.games_played }}</td>
+        <td style="width:30%"><div class="bar"><i style="width:{{ (s.score * 100 / top)|round|int if top else 0 }}%"></i></div></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+    <p class="rules">Win = 1 point, draw = 0.5, loss = 0. Highest score wins. Results are entered by the tournament director.</p>
+  </div>
+
+  <h3>Rounds</h3>
+  <div class="rounds">
+  {% for round_no, games in rounds.items() %}
+    <div class="round-card">
+      <h4>Round {{ round_no }}</h4>
+      {% for gm in games %}
+      <div class="game">
+        <div>
+          <div class="side"><span class="dot w"></span>{{ gm.white }}</div>
+          <div class="side"><span class="dot b"></span>{{ gm.black }}</div>
+        </div>
+        <div>
+          {% if gm.result %}
+            <span class="chip {{ 'draw' if gm.result == '1/2-1/2' else 'win' }}">{{ gm.result }}</span>
+          {% else %}<span class="chip">pending</span>{% endif %}
+        </div>
+        {% if not gm.result and is_owner and t.status == 'in_progress' %}
+        <form class="pick" method="post" action="{{ url_for('web.result', game_id=gm.game_id) }}">
+          <button name="result" value="1-0">White wins</button>
+          <button name="result" value="1/2-1/2">Draw</button>
+          <button name="result" value="0-1">Black wins</button>
+        </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

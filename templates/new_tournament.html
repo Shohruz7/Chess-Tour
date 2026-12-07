@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card narrow">
+  <h2>New tournament</h2>
+  <form method="post">
+    <label>Name <input name="name" required autofocus></label>
+    <label>Date <input name="event_date" type="date" required></label>
+    <label>Venue name <input name="venue_name" list="venue-list" required placeholder="Type a new venue or pick an existing one"></label>
+    <datalist id="venue-list">
+      {% for v in venues %}<option value="{{ v.name }}">capacity {{ v.capacity }}</option>{% endfor %}
+    </datalist>
+    <label>Capacity (max players) <input name="capacity" type="number" min="1" max="1000" required></label>
+    <label>City (optional) <input name="city"></label>
+    <label>Address (optional) <input name="address"></label>
+    <button>Create tournament</button>
+  </form>
+</div>
+{% endblock %}

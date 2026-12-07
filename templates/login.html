@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card narrow">
+  <h2>Welcome back</h2>
+  <form method="post">
+    <label>Username <input name="username" required autofocus></label>
+    <label>Password <input name="password" type="password" required></label>
+    <button>Log in</button>
+  </form>
+  <p class="muted">No account? <a href="{{ url_for('auth.signup') }}">Sign up</a></p>
+</div>
+{% endblock %}

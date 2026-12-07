@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="hero"><h2>Tournaments</h2><p>Round-robin events: everyone plays everyone once.</p></div>
+<div class="card table-wrap">
+<table>
+  <thead><tr><th>Tournament</th><th>Date</th><th>Venue</th><th>Director</th><th>Status</th><th>Seats</th><th></th></tr></thead>
+  <tbody>
+  {% for t in tournaments %}
+  {% set taken = t.capacity - t.seats_left %}
+  <tr>
+    <td><a href="{{ url_for('web.tournament', tournament_id=t.tournament_id) }}"><strong>{{ t.name }}</strong></a></td>
+    <td>{{ t.event_date }}</td>
+    <td>{{ t.venue }}{% if t.city %}<br><span class="muted">{{ t.city }}</span>{% endif %}</td>
+    <td>{{ t.director_name }}</td>
+    <td><span class="badge {{ t.status }}">{{ t.status.replace('_', ' ') }}</span></td>
+    <td>
+      <div class="bar"><i style="width:{{ (taken * 100 / t.capacity)|round|int }}%"></i></div>
+      <span class="muted">{{ taken }} / {{ t.capacity }}</span>
+    </td>
+    <td>{% if t.tournament_id in joined %}<span class="chip joined">Registered</span>{% endif %}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
