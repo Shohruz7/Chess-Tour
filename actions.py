@@ -112,14 +112,19 @@ def start_tournament(db, user, tournament_id):
     if len(ids) < 2:
         raise ActionError(409, "need at least 2 registered players")
     rounds = pairing.assign_colors(pairing.round_robin(ids))
-    # ONE transaction: all rounds + games + status change, or nothing
-    with db:
-        for round_no, games in enumerate(rounds, start=1):
-            round_id = q.insert_round(db, tournament_id, round_no)
-            for white, black in games:
-                q.insert_game(db, round_id, white, black)
-        q.set_num_rounds(db, tournament_id, len(rounds))
-        q.set_status(db, tournament_id, "in_progress")
+    # ONE transaction: status change + all rounds + games, or nothing.
+    # Claiming the status first makes a second (double-clicked) start fail cleanly.
+    try:
+        with db:
+            if q.claim_status(db, tournament_id, "open", "in_progress") == 0:
+                raise ActionError(409, "tournament already started")
+            for round_no, games in enumerate(rounds, start=1):
+                round_id = q.insert_round(db, tournament_id, round_no)
+                for white, black in games:
+                    q.insert_game(db, round_id, white, black)
+            q.set_num_rounds(db, tournament_id, len(rounds))
+    except sqlite3.IntegrityError:
+        raise ActionError(409, "tournament already started")
     return len(rounds)
 
 
@@ -146,4 +151,5 @@ def close_tournament(db, user, tournament_id):
     if q.count_unplayed_games(db, tournament_id) > 0:
         raise ActionError(409, "some games have no result yet")
     with db:
-        q.set_status(db, tournament_id, "completed")
+        if q.claim_status(db, tournament_id, "in_progress", "completed") == 0:
+            raise ActionError(409, "tournament is not in progress")

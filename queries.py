@@ -75,6 +75,16 @@ def set_status(db, tournament_id, status):
     db.execute("UPDATE tournament SET status = ? WHERE tournament_id = ?", (status, tournament_id))
 
 
+def claim_status(db, tournament_id, from_status, to_status):
+    # Guarded status change: only succeeds if the status is still from_status.
+    # Returns 1 if this call made the change, 0 if someone else got there first.
+    cur = db.execute(
+        "UPDATE tournament SET status = ? WHERE tournament_id = ? AND status = ?",
+        (to_status, tournament_id, from_status),
+    )
+    return cur.rowcount
+
+
 def set_num_rounds(db, tournament_id, num_rounds):
     db.execute("UPDATE tournament SET num_rounds = ? WHERE tournament_id = ?", (num_rounds, tournament_id))
 
