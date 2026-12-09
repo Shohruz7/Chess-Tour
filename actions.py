@@ -58,14 +58,16 @@ def _resolve_venue(db, venue_id, venue_name, capacity, address, city):
 
 
 def create_tournament(db, user, name, event_date, venue_id=None, venue_name=None,
-                      capacity=None, address=None, city=None):
+                      capacity=None, address=None, city=None, allow_past=False):
     name = (name or "").strip()
     if not name:
         raise ActionError(400, "name is required")
     try:
-        date.fromisoformat(event_date or "")
+        day = date.fromisoformat(event_date or "")
     except ValueError:
         raise ActionError(400, "event_date must be YYYY-MM-DD")
+    if day < date.today() and not allow_past:  # allow_past is only used by seed.py
+        raise ActionError(400, "event_date cannot be in the past")
     with db:  # new venue (if any) and the tournament are created together or not at all
         vid = _resolve_venue(db, venue_id, venue_name, capacity, address, city)
         return q.create_tournament(db, name, event_date, vid, user["player_id"])

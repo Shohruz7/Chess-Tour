@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card narrow">
+  <h2>{{ error.code }} &middot; {{ error.name }}</h2>
+  <p class="muted">{{ error.description }}</p>
+  <div class="actions"><a class="btn" href="{{ url_for('web.tournaments') }}">Back to tournaments</a></div>
+</div>
+{% endblock %}

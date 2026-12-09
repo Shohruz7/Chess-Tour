@@ -1,5 +1,6 @@
 """Rebuild chess.db from schema.sql and add demo data. Run: python seed.py"""
 import os
+from datetime import date, timedelta
 
 from werkzeug.security import generate_password_hash
 
@@ -29,7 +30,9 @@ def seed(path=None):
     players = [dict(q.get_player(conn, p)) for p in pids]
 
     # Finished tournament: 4 players, all results in, then closed
-    done = actions.create_tournament(conn, director, "Fall Classic", "2026-10-10", v_lib)
+    done = actions.create_tournament(conn, director, "Fall Classic",
+                                     (date.today() - timedelta(days=30)).isoformat(), v_lib,
+                                     allow_past=True)
     for p in players[:4]:
         actions.register(conn, p, done)
     actions.start_tournament(conn, director, done)
@@ -39,7 +42,8 @@ def seed(path=None):
     actions.close_tournament(conn, director, done)
 
     # Open tournament: 3 players registered, ready to start live
-    open_id = actions.create_tournament(conn, director, "Winter Open", "2026-12-20", v_club)
+    open_id = actions.create_tournament(conn, director, "Winter Open",
+                                        (date.today() + timedelta(days=14)).isoformat(), v_club)
     for p in players[:3]:
         actions.register(conn, p, open_id)
 

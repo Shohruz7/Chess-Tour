@@ -10,7 +10,7 @@
   <p>Record <span class="confirm-result">{{ label }} ({{ result }})</span>?</p>
   <p class="muted">A result cannot be changed once it is saved.</p>
   <div class="actions">
-    <form class="inline" method="post" action="{{ url_for('web.result', game_id=gm.game_id) }}">
+    <form class="inline" method="post" action="{{ url_for('web.result', game_id=gm.game_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="result" value="{{ result }}">
       <button>Confirm</button>
     </form>

@@ -1,3 +1,5 @@
+from datetime import date
+
 from flask import (Blueprint, abort, flash, g, redirect, render_template, request, url_for)
 
 import actions
@@ -32,7 +34,8 @@ def new_tournament():
             return redirect(url_for("web.tournament", tournament_id=tid))
         except ActionError as e:
             _flash_error(e)
-    return render_template("new_tournament.html", venues=q.list_venues(db))
+    return render_template("new_tournament.html", venues=q.list_venues(db),
+                           today=date.today().isoformat())
 
 
 @bp.route("/tournaments/<int:tournament_id>")

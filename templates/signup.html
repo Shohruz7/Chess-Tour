@@ -2,7 +2,7 @@
 {% block body %}
 <div class="card narrow">
   <h2>Join the club</h2>
-  <form method="post">
+  <form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <label>Full name <input name="full_name" required autofocus></label>
     <label>Username <input name="username" required></label>
     <label>Password (6+ characters) <input name="password" type="password" required minlength="6"></label>

@@ -1,7 +1,8 @@
+import secrets
 import sqlite3
 from functools import wraps
 
-from flask import (Blueprint, flash, g, jsonify, redirect, render_template,
+from flask import (Blueprint, abort, flash, g, jsonify, redirect, render_template,
                    request, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -21,6 +22,27 @@ def load_user():
 
 def _is_api():
     return request.path.startswith("/api/")
+
+
+def csrf_token():
+    # One random token per session; every HTML form posts it back.
+    if "csrf_token" not in session:
+        session["csrf_token"] = secrets.token_hex(16)
+    return session["csrf_token"]
+
+
+@bp.app_context_processor
+def inject_csrf():
+    return {"csrf_token": csrf_token}
+
+
+@bp.before_app_request
+def check_csrf():
+    # HTML form posts must carry the session's token. The JSON API under /api/ is exempt.
+    if request.method == "POST" and not _is_api():
+        sent = request.form.get("csrf_token", "")
+        if not sent or not secrets.compare_digest(sent, session.get("csrf_token", "")):
+            abort(400, "Your form expired or was not sent from this site. Please try again.")
 
 
 def login_required(view):
@@ -69,7 +91,7 @@ def login():
     return render_template("login.html")
 
 
-@bp.route("/logout", methods=["POST", "GET"])
+@bp.route("/logout", methods=["POST"])
 def logout():
     session.clear()
     return redirect(url_for("auth.login"))
