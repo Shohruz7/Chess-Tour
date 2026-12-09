@@ -217,9 +217,9 @@ def count_games(db, tournament_id):
 def standings(db, tournament_id):
     # Window function + aggregates + LEFT JOIN on the player_game view
     return db.execute(
-        "SELECT RANK() OVER (ORDER BY COALESCE(SUM(pg.points),0) DESC) AS place, "
+        "SELECT RANK() OVER (ORDER BY COALESCE(SUM(pg.points),0.0) DESC) AS place, "
         "       p.player_id, p.full_name, "
-        "       COALESCE(SUM(pg.points),0) AS score, "
+        "       COALESCE(SUM(pg.points),0.0) AS score, "
         "       COUNT(pg.points)           AS games_played "
         "FROM registration reg "
         "JOIN player p ON p.player_id = reg.player_id "

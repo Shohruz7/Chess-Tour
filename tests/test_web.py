@@ -83,3 +83,23 @@ def test_past_date_rejected_in_form(login):
     r = form_post(p1, "/tournaments/new", name="Old", event_date="2000-01-01",
                   venue_name="Somewhere", capacity="4")
     assert r.status_code == 200 and b"cannot be in the past" in r.data
+
+
+def test_login_redirect_keeps_query_string(client):
+    r = client.get("/games/1/confirm?result=1-0")
+    assert r.status_code == 302
+    assert "next=/games/1/confirm?result%3D1-0" in r.headers["Location"]
+    r = form_post(client, "/login?next=/games/1/confirm?result%3D1-0", username="director", password="demo1234")
+    assert r.headers["Location"] == "/games/1/confirm?result=1-0"
+
+
+def test_tournaments_tab_active_on_confirm_page(login):
+    d = login("director")
+    form_post(d, f"/tournaments/{OPEN_ID}/start")
+    gid = games(d, OPEN_ID)[0]["game_id"]
+    html = d.get(f"/games/{gid}/confirm?result=1-0").get_data(as_text=True)
+    assert 'class="tab active" href="/tournaments"' in html
+
+
+def test_zero_scores_are_floats(client):
+    assert all(isinstance(s["score"], float) for s in client.get(f"/api/tournaments/{OPEN_ID}/standings").get_json())

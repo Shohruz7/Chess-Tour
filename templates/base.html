@@ -27,7 +27,7 @@
       <span class="word">Club<span>Board</span></span>
     </a>
     <nav class="tabs">
-      <a class="tab {{ 'active' if ep in ('web.tournaments', 'web.tournament') }}" href="{{ url_for('web.tournaments') }}">Tournaments</a>
+      <a class="tab {{ 'active' if ep in ('web.tournaments', 'web.tournament', 'web.confirm_result') }}" href="{{ url_for('web.tournaments') }}">Tournaments</a>
       {% if g.user %}
         <a class="tab {{ 'active' if ep == 'web.my_games' }}" href="{{ url_for('web.my_games') }}">My games</a>
         <a class="tab {{ 'active' if ep == 'web.new_tournament' }}" href="{{ url_for('web.new_tournament') }}">New tournament</a>

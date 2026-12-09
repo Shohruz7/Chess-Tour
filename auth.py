@@ -51,7 +51,7 @@ def login_required(view):
         if g.user is None:
             if _is_api():
                 return jsonify(error="login required"), 401
-            return redirect(url_for("auth.login", next=request.path))
+            return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
         return view(*a, **kw)
     return wrapped
 

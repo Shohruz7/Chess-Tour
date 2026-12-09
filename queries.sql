@@ -1,7 +1,7 @@
 -- Standings for one tournament (:tournament_id). Ties share a rank.
-SELECT RANK() OVER (ORDER BY COALESCE(SUM(pg.points),0) DESC) AS place,
+SELECT RANK() OVER (ORDER BY COALESCE(SUM(pg.points),0.0) DESC) AS place,
        p.full_name,
-       COALESCE(SUM(pg.points),0) AS score,
+       COALESCE(SUM(pg.points),0.0) AS score,
        COUNT(pg.points)           AS games_played
 FROM registration reg
 JOIN player p ON p.player_id = reg.player_id
