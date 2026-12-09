@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card narrow">
+  <h2>Confirm result</h2>
+  <p class="muted">{{ gm.tournament }} &middot; Round {{ gm.round_no }}</p>
+  <div class="confirm-game">
+    <div class="side"><span class="dot w"></span>{{ gm.white }} <span class="muted">(White)</span></div>
+    <div class="side"><span class="dot b"></span>{{ gm.black }} <span class="muted">(Black)</span></div>
+  </div>
+  <p>Record <span class="confirm-result">{{ label }} ({{ result }})</span>?</p>
+  <p class="muted">A result cannot be changed once it is saved.</p>
+  <div class="actions">
+    <form class="inline" method="post" action="{{ url_for('web.result', game_id=gm.game_id) }}">
+      <input type="hidden" name="result" value="{{ result }}">
+      <button>Confirm</button>
+    </form>
+    <a class="btn btn-ghost" href="{{ back }}">Cancel</a>
+  </div>
+</div>
+{% endblock %}

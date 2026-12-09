@@ -84,11 +84,11 @@
           {% else %}<span class="chip">pending</span>{% endif %}
         </div>
         {% if not gm.result and is_owner and t.status == 'in_progress' %}
-        <form class="pick" method="post" action="{{ url_for('web.result', game_id=gm.game_id) }}">
-          <button name="result" value="1-0">White wins</button>
-          <button name="result" value="1/2-1/2">Draw</button>
-          <button name="result" value="0-1">Black wins</button>
-        </form>
+        <div class="pick">
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('web.confirm_result', game_id=gm.game_id, result='1-0') }}">White wins</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('web.confirm_result', game_id=gm.game_id, result='1/2-1/2') }}">Draw</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('web.confirm_result', game_id=gm.game_id, result='0-1') }}">Black wins</a>
+        </div>
         {% endif %}
       </div>
       {% endfor %}

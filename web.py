@@ -112,6 +112,32 @@ def close(tournament_id):
     return redirect(url_for("web.tournament", tournament_id=tournament_id))
 
 
+RESULT_LABELS = {"1-0": "White wins", "1/2-1/2": "Draw", "0-1": "Black wins"}
+
+
+@bp.route("/games/<int:game_id>/confirm")
+@login_required
+def confirm_result(game_id):
+    gm = q.get_game_detail(get_db(), game_id)
+    if gm is None:
+        abort(404)
+    if gm["director_id"] != g.user["player_id"]:
+        abort(403)
+    back = url_for("web.tournament", tournament_id=gm["tournament_id"])
+    result = request.args.get("result")
+    if result not in RESULT_LABELS:
+        flash("Pick a valid result.")
+        return redirect(back)
+    if gm["status"] != "in_progress":
+        flash("tournament is not in progress")
+        return redirect(back)
+    if gm["result"]:
+        flash("result already recorded")
+        return redirect(back)
+    return render_template("confirm_result.html", gm=gm, result=result,
+                           label=RESULT_LABELS[result], back=back)
+
+
 @bp.route("/games/<int:game_id>/result", methods=["POST"])
 @login_required
 def result(game_id):

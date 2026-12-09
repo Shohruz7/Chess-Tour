@@ -168,6 +168,21 @@ def get_game_with_tournament(db, game_id):
     ).fetchone()
 
 
+def get_game_detail(db, game_id):
+    # Game with its round, tournament and both player names (two joins to player)
+    return db.execute(
+        "SELECT g.game_id, g.result, r.round_no, t.tournament_id, t.name AS tournament, "
+        "       t.status, t.director_id, w.full_name AS white, b.full_name AS black "
+        "FROM game g "
+        "JOIN round r      ON r.round_id = g.round_id "
+        "JOIN tournament t ON t.tournament_id = r.tournament_id "
+        "JOIN player w     ON w.player_id = g.white_id "
+        "JOIN player b     ON b.player_id = g.black_id "
+        "WHERE g.game_id = ?",
+        (game_id,),
+    ).fetchone()
+
+
 def set_result(db, game_id, result):
     # "AND result IS NULL" guards against overwriting; caller checks rowcount.
     cur = db.execute(

@@ -101,8 +101,9 @@ form.inline{display:inline}
 .dot.w{background:#fff}.dot.b{background:#111}
 [data-theme="dark"] .dot.b{background:#000;border-color:#aaa}
 .pick{grid-column:1/-1;display:flex;gap:.4rem;flex-wrap:wrap}
-.pick button{background:var(--surface-2);color:var(--text);border-color:var(--border);padding:.3rem .6rem;font-size:.82rem}
-.pick button:hover{background:var(--accent);color:var(--accent-text)}
+.pick .btn:hover{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+.confirm-game{display:flex;flex-direction:column;gap:.35rem;margin:1rem 0;padding:.8rem 1rem;border:1px solid var(--border);border-radius:10px;background:var(--surface-2)}
+.confirm-result{font-size:1.25rem;font-weight:800;color:var(--accent)}
 .muted{color:var(--muted)}
 ul.plain{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
 ul.plain li{background:var(--surface-2);border:1px solid var(--border);border-radius:999px;padding:.25rem .8rem}
