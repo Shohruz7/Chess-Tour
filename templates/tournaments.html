@@ -17,7 +17,7 @@
       <div class="bar"><i style="width:{{ (taken * 100 / t.capacity)|round|int }}%"></i></div>
       <span class="muted">{{ taken }} / {{ t.capacity }}</span>
     </td>
-    <td>{% if t.tournament_id in joined %}<span class="chip joined">Registered</span>{% endif %}</td>
+    <td>{% if t.joined %}<span class="chip joined">Registered</span>{% endif %}</td>
   </tr>
   {% endfor %}
   </tbody>

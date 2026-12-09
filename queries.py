@@ -46,19 +46,25 @@ SELECT t.tournament_id, t.name, t.event_date, t.num_rounds, t.status,
        t.director_id, d.full_name AS director_name,
        v.venue_id, v.name AS venue, v.city, v.capacity,
        v.capacity - (SELECT COUNT(*) FROM registration r
-                     WHERE r.tournament_id = t.tournament_id AND r.withdrawn = 0) AS seats_left
+                     WHERE r.tournament_id = t.tournament_id AND r.withdrawn = 0) AS seats_left,
+       EXISTS (SELECT 1 FROM registration r
+               WHERE r.tournament_id = t.tournament_id AND r.player_id = :pid
+                 AND r.withdrawn = 0) AS joined
 FROM tournament t
 JOIN player d ON d.player_id = t.director_id
 JOIN venue v  ON v.venue_id = t.venue_id
 """
 
 
-def list_tournaments(db):
-    return db.execute(_TOURNAMENT_SELECT + " ORDER BY t.event_date DESC, t.tournament_id DESC").fetchall()
+def list_tournaments(db, player_id=None):
+    # joined = 1 if player_id is actively registered (EXISTS subquery); 0 when logged out
+    return db.execute(_TOURNAMENT_SELECT + " ORDER BY t.event_date DESC, t.tournament_id DESC",
+                      {"pid": player_id}).fetchall()
 
 
-def get_tournament(db, tournament_id):
-    return db.execute(_TOURNAMENT_SELECT + " WHERE t.tournament_id = ?", (tournament_id,)).fetchone()
+def get_tournament(db, tournament_id, player_id=None):
+    return db.execute(_TOURNAMENT_SELECT + " WHERE t.tournament_id = :tid",
+                      {"pid": player_id, "tid": tournament_id}).fetchone()
 
 
 def create_tournament(db, name, event_date, venue_id, director_id, status="open", num_rounds=1):
@@ -236,20 +242,6 @@ def my_games(db, player_id):
         "JOIN player o ON o.player_id = CASE WHEN g.white_id = :pid THEN g.black_id ELSE g.white_id END "
         "WHERE :pid IN (g.white_id, g.black_id) "
         "ORDER BY t.event_date DESC, r.round_no",
-        {"pid": player_id},
-    ).fetchall()
-
-
-def open_tournaments_for_player(db, player_id):
-    return db.execute(
-        "SELECT t.tournament_id, t.name, t.event_date, v.name AS venue, "
-        "       v.capacity - COUNT(CASE WHEN reg.withdrawn = 0 THEN 1 END) AS seats_left, "
-        "       MAX(CASE WHEN reg.player_id = :pid AND reg.withdrawn = 0 THEN 1 ELSE 0 END) AS joined "
-        "FROM tournament t "
-        "JOIN venue v ON v.venue_id = t.venue_id "
-        "LEFT JOIN registration reg ON reg.tournament_id = t.tournament_id "
-        "WHERE t.status = 'open' "
-        "GROUP BY t.tournament_id",
         {"pid": player_id},
     ).fetchall()
 

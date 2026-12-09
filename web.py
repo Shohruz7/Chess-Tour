@@ -15,15 +15,8 @@ def _flash_error(e):
 
 @bp.route("/tournaments")
 def tournaments():
-    db = get_db()
-    rows = q.list_tournaments(db)
-    joined = set()
-    if g.user:
-        for t in rows:
-            reg = q.get_registration(db, t["tournament_id"], g.user["player_id"])
-            if reg and not reg["withdrawn"]:
-                joined.add(t["tournament_id"])
-    return render_template("tournaments.html", tournaments=rows, joined=joined)
+    rows = q.list_tournaments(get_db(), g.user["player_id"] if g.user else None)
+    return render_template("tournaments.html", tournaments=rows)
 
 
 @bp.route("/tournaments/new", methods=["GET", "POST"])

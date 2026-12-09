@@ -27,7 +27,7 @@ def _tournament_or_404(tournament_id):
 
 @bp.route("/tournaments", methods=["GET"])
 def list_tournaments():
-    return jsonify(_rows(q.list_tournaments(get_db())))
+    return jsonify(_rows(q.list_tournaments(get_db(), g.user["player_id"] if g.user else None)))
 
 
 @bp.route("/tournaments/<int:tournament_id>", methods=["GET"])

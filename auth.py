@@ -1,7 +1,7 @@
 import sqlite3
 from functools import wraps
 
-from flask import (Blueprint, abort, flash, g, jsonify, redirect, render_template,
+from flask import (Blueprint, flash, g, jsonify, redirect, render_template,
                    request, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -32,20 +32,6 @@ def login_required(view):
             return redirect(url_for("auth.login", next=request.path))
         return view(*a, **kw)
     return wrapped
-
-
-def role_required(role):
-    def deco(view):
-        @wraps(view)
-        @login_required
-        def wrapped(*a, **kw):
-            if g.user["role"] != role:
-                if _is_api():
-                    return jsonify(error=f"{role} role required"), 403
-                abort(403)
-            return view(*a, **kw)
-        return wrapped
-    return deco
 
 
 @bp.route("/signup", methods=["GET", "POST"])
