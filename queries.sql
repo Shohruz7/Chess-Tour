@@ -45,11 +45,15 @@ WHERE reg.tournament_id = :tournament_id AND reg.withdrawn = 0
                   WHERE pg.player_id = reg.player_id AND pg.tournament_id = reg.tournament_id)
 ORDER BY p.full_name;
 
--- All tournaments with director name (2nd relationship to player) and seats left (correlated subquery)
+-- All tournaments with director name (2nd relationship to player), seats left (correlated subquery)
+-- and whether :player_id is registered (EXISTS)
 SELECT t.tournament_id, t.name, t.event_date, t.num_rounds, t.status,
        d.full_name AS director_name, v.name AS venue, v.capacity,
        v.capacity - (SELECT COUNT(*) FROM registration r
-                     WHERE r.tournament_id = t.tournament_id AND r.withdrawn = 0) AS seats_left
+                     WHERE r.tournament_id = t.tournament_id AND r.withdrawn = 0) AS seats_left,
+       EXISTS (SELECT 1 FROM registration r
+               WHERE r.tournament_id = t.tournament_id AND r.player_id = :player_id
+                 AND r.withdrawn = 0) AS joined
 FROM tournament t
 JOIN player d ON d.player_id = t.director_id
 JOIN venue v  ON v.venue_id = t.venue_id

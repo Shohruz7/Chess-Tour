@@ -15,6 +15,8 @@ Nobody plays chess in the app: games happen offline and the director enters who 
 - Always parameterized queries (`?` or `:name`). Never build SQL with f-strings.
 - Run `PRAGMA foreign_keys = ON` on every connection.
 - Passwords: `werkzeug.security.generate_password_hash` / `check_password_hash`. Sessions via Flask `session`.
+- Every HTML form POST carries a per-session CSRF token (`csrf_token()` in templates, checked in `auth.py`). The JSON API under `/api` is exempt. Logout is POST-only.
+- `SECRET_KEY` comes from the environment (set in the PythonAnywhere WSGI file); never commit it.
 - Keep it simple: no JavaScript frameworks. Plain forms and Jinja. A small auto-refresh (meta refresh or a few lines of JS calling the REST API) is fine for the live demo.
 
 ## Project layout
@@ -22,15 +24,18 @@ Nobody plays chess in the app: games happen offline and the director enters who 
 app.py          create_app(), registers blueprints
 db.py           get_db(), init_db(), DB path (absolute on PythonAnywhere)
 queries.py      every SQL string lives here, one function per query
-auth.py         signup, login, logout, @login_required
+auth.py         signup, login, logout, @login_required, CSRF check
+actions.py      business rules shared by web.py and api.py (raise ActionError(status, message))
 web.py          HTML routes (Jinja templates)
 api.py          REST API blueprint under /api
 pairing.py      round-robin generator (pure Python, no DB calls)
 seed.py         rebuilds chess.db from schema.sql and adds demo data
 schema.sql      the 6 tables, indexes, trigger, view
 queries.sql     reference copies of the showcase queries
-templates/      base.html, signup, login, tournaments, tournament, new_tournament
+templates/      base.html, signup, login, tournaments, tournament, new_tournament, confirm_result, my_games, error
 static/         style.css
+tests/          pytest suite (each test gets a freshly seeded temp DB)
+deploy/         pythonanywhere_wsgi.py template (SECRET_KEY filled in on the server only)
 ```
 
 ## Schema (see schema.sql, already written and tested)
@@ -65,6 +70,9 @@ Enforce with `@login_required` plus an ownership check. Return 403 on a violatio
 - Starting a tournament creates all round and game rows in ONE transaction and sets status to `in_progress`.
   Needs at least 2 players.
 - Recording a result is allowed only if the game has no result yet and the tournament is `in_progress`.
+  In the web UI the director picks White wins / Draw / Black wins, then confirms on a separate page (`/games/<id>/confirm`) before it is saved. Results cannot be edited afterwards.
+- Status changes use a guarded `UPDATE ... WHERE status = <expected>` inside the transaction, so a double-clicked Start or Close returns 409 instead of failing.
+- A new tournament's date cannot be in the past (400). Only `seed.py` bypasses this (`allow_past=True`); seed dates are relative to today.
 - When every game has a result, the director may close the tournament (status `completed`).
 - Alternate colors where possible: for the pair in each slot, give White to whoever has had fewer Whites.
 - Venue is free text: the creator types a venue name and a capacity (city and address optional, stored as empty text if blank).
